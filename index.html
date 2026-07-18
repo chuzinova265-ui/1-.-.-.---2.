@@ -1,0 +1,1145 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Учим буквы. Учимся читать</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+body { background: #1a2a3a; overflow: hidden; height: 100vh; width: 100vw; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; touch-action: none; }
+.page { display: none; width: 100vw; height: 100vh; position: relative; overflow: hidden; }
+.page.active { display: block; }
+
+.game-scene {
+  width: 100vw; height: 100vh;
+  background: linear-gradient(180deg, #6fa8dc 0%, #9fc9f0 60%, #d4eaf7 100%);
+  position: relative; overflow: hidden; user-select: none;
+}
+.sun {
+  position: absolute; top: 70px; left: 20px; width: 6vmin; height: 6vmin;
+  background: radial-gradient(circle, #fffbe0, #fff1a8 40%, #fadb3a 75%);
+  border-radius: 50%;
+  box-shadow: 0 0 8vmin #fff6b8, 0 0 20vmin #fadb3aee, 0 0 35vmin #fadb3abb, 0 0 55vmin #fadb3a88;
+  z-index: 2;
+}
+.cloud { position: absolute; background: rgba(255,255,255,0.95); border-radius: 50%; z-index: 3; animation: cloudDrift linear infinite; }
+.cloud::before, .cloud::after { content: ''; position: absolute; background: rgba(255,255,255,0.95); border-radius: 50%; }
+.cloud1 { width: 13vw; height: 4.2vh; top: 6%; left: -35vw; animation-duration: 40s; }
+.cloud1::before { width: 55%; height: 140%; top: -60%; left: 18%; }
+.cloud1::after { width: 42%; height: 125%; top: -50%; left: 52%; }
+.cloud2 { width: 11vw; height: 3.8vh; top: 15%; left: -40vw; animation-duration: 45s; animation-delay: 8s; }
+.cloud2::before { width: 50%; height: 135%; top: -55%; left: 20%; }
+.cloud2::after { width: 45%; height: 130%; top: -50%; left: 50%; }
+.cloud3 { width: 14vw; height: 4.5vh; top: 22%; left: -45vw; animation-duration: 50s; animation-delay: 16s; }
+.cloud3::before { width: 52%; height: 138%; top: -58%; left: 15%; }
+.cloud3::after { width: 48%; height: 132%; top: -52%; left: 48%; }
+.cloud4 { width: 10vw; height: 3.5vh; top: 10%; left: -50vw; animation-duration: 42s; animation-delay: 24s; }
+.cloud4::before { width: 48%; height: 132%; top: -54%; left: 22%; }
+.cloud4::after { width: 40%; height: 128%; top: -48%; left: 54%; }
+@keyframes cloudDrift { 0% { transform: translateX(0); } 100% { transform: translateX(160vw); } }
+
+.bird { position: absolute; font-size: 3vmin; font-weight: 900; color: #2c3e50; -webkit-text-stroke: 1.5px #2c3e50; z-index: 3; opacity: 0.9; }
+.bird1 { top: 8%; left: 20%; }
+.bird2 { top: 18%; left: 55%; }
+.bird3 { top: 4%; left: 75%; font-size: 2.5vmin; }
+
+.buildings-back { position: absolute; bottom: 28%; left: 0; width: 100%; height: 32%; display: flex; gap: 1.2%; padding: 0 1.5%; z-index: 4; }
+.building { border-radius: 0.6vmin 0.6vmin 0 0; height: 100%; flex: 1 0 8%; position: relative; box-shadow: inset -0.4vmin 0 0 rgba(0,0,0,0.2); }
+.building::after { content: ''; position: absolute; bottom: 0; left: 0; width: 100%; height: 0.6vmin; background: rgba(0,0,0,0.3); }
+.building:nth-child(1) { background: linear-gradient(145deg, #b56576, #8e4a5a); }
+.building:nth-child(2) { background: linear-gradient(145deg, #6c8c9f, #4e6a7a); }
+.building:nth-child(3) { background: linear-gradient(145deg, #a7b07a, #7d8a5e); }
+.building:nth-child(4) { background: linear-gradient(145deg, #c59b6a, #a07d50); }
+.building:nth-child(5) { background: linear-gradient(145deg, #8f9bb3, #6b7a8f); }
+.building:nth-child(6) { background: linear-gradient(145deg, #b38b8b, #8f6b6b); }
+.building:nth-child(7) { background: linear-gradient(145deg, #7a9e7a, #5c7a5c); }
+.building-tall { flex: 1 0 12%; height: 130%; align-self: flex-end; }
+.window-grid { display: grid; grid-template-columns: repeat(3,1fr); grid-template-rows: repeat(4,1fr); gap: 10% 12%; padding: 12% 10%; height: 100%; }
+.window { background: #aac9e0; border-radius: 0.3vmin; box-shadow: inset 0 0 0 0.1vmin #2e3d47; animation: windowBlink 3s infinite alternate; }
+.window:nth-child(odd) { animation-delay: 0.5s; }
+.window:nth-child(3n) { animation-delay: 1.2s; }
+@keyframes windowBlink { 0% { background: #aac9e0; } 60% { background: #f7e67a; box-shadow: 0 0 1.5vmin #f7e67a88; } 100% { background: #ffd966; box-shadow: 0 0 2.5vmin #ffd966aa; } }
+
+.road-area { position: absolute; bottom: 0; left: 0; width: 100%; height: 30%; background: #3d4f5a; z-index: 5; border-top: 0.6vmin solid #5c6f7a; }
+
+.task-item {
+  font-size: 14px; font-weight: 700; color: #fffbe0;
+  font-family: Arial, sans-serif;
+  text-shadow: 1px 1px 2px rgba(0,0,0,0.8);
+  text-align: center; line-height: 1.3;
+  min-height: 2.5vmin;
+}
+
+.parking-lot { display: flex; justify-content: space-evenly; padding: 0 2%; gap: 1%; height: calc(55% - 17px); margin-top: -21px; transform: translateY(41px); }
+
+.parking-slot { background: #4d6370; border-radius: 0.6vmin 0.6vmin 0 0; flex: 1 1 calc(22vmin + 6px); max-width: calc(26vmin + 6px); border: 0.2vmin dashed #a0b8c5; border-bottom: none; position: relative; }
+.parking-slot::before { content: attr(data-number); position: absolute; bottom: 5%; left: 10%; font-size: 1.8vmin; font-weight: 700; color: #e0f0ff; text-shadow: 0 0 4px rgba(0,0,0,0.6); z-index: 7; }
+
+.car-emoji { position: absolute; font-size: 6em; line-height: 1; filter: drop-shadow(0 0.3vmin 0.3vmin rgba(0,0,0,0.3)); z-index: 25; bottom: calc(26% + 25px); animation: carDriveEmoji linear infinite; transform: scaleX(-1) scale(0.9); }
+.car1 { left: -10%; animation-duration: 16s; }
+.car2 { left: -20%; animation-duration: 20s; animation-delay: 2s; }
+.car3 { left: -30%; animation-duration: 18s; animation-delay: 5s; }
+.car4 { left: -40%; animation-duration: 22s; animation-delay: 1s; }
+.car5 { left: -50%; animation-duration: 19s; animation-delay: 3s; }
+.car6 { left: -60%; animation-duration: 24s; animation-delay: 7s; }
+.car7 { left: -70%; animation-duration: 17s; animation-delay: 4s; }
+@keyframes carDriveEmoji { 0% { transform: translateX(0) scaleX(-1) scale(0.9); } 100% { transform: translateX(200vw) scaleX(-1) scale(0.9); } }
+
+.sidewalk { position: absolute; bottom: 29%; left: 0; width: 100%; height: 2.5%; background: #8499a8; z-index: 4; border-top: 0.2vmin solid #5f7785; }
+.tree { position: absolute; z-index: 4; bottom: calc(32% - 6px); }
+.tree-trunk { width: 8px; height: 40px; background: #5d4037; margin: 0 auto; border-radius: 2px; }
+.tree-top { width: 80px; height: 80px; background: radial-gradient(circle at 30% 30%, #7cb342, #2e7d32); border-radius: 60% 60% 40% 40%; margin: 0 auto -12px auto; }
+.tree1 { left: 6%; } .tree2 { left: 20%; } .tree3 { left: 38%; } .tree4 { left: 56%; } .tree5 { left: 74%; } .tree6 { right: 6%; }
+
+.page-title {
+  position: absolute; top: 15px; left: 20px; z-index: 100;
+  font-size: 2.5vmin; font-weight: 900; color: #fff;
+  text-shadow: 2px 2px 4px rgba(0,0,0,0.7);
+  letter-spacing: 0.2em;
+  background: rgba(0,0,0,0.4); padding: 8px 18px; border-radius: 12px;
+}
+
+.game-car {
+  position: absolute; z-index: 50; cursor: grab;
+  width: 12vmin; height: 12vmin;
+  display: flex; align-items: center; justify-content: center;
+  transition: transform 0.2s;
+}
+.game-car:active { cursor: grabbing; transform: scale(1.1); }
+.game-car .car-emoji-inner { font-size: 8em; line-height: 1; }
+.game-car .letter-badge {
+  position: absolute; top: 18%; left: 50%; transform: translateX(-50%);
+  background: transparent; color: #d32f2f; font-weight: 900;
+  font-size: 5.5vmin; min-width: 4vmin; text-align: center;
+  text-shadow: 1px 1px 2px rgba(255,255,255,0.8);
+  z-index: 2;
+}
+.game-car .letter-badge.uppercase {
+  font-size: 7.5vmin;
+  text-shadow: 2px 2px 3px rgba(255,255,255,0.9), 0 0 6px rgba(255,255,255,0.5);
+}
+.game-car.parked { 
+  cursor: default; 
+  opacity: 0.95;
+  pointer-events: none;
+  z-index: 40;
+}
+.game-car.dragging { z-index: 500; }
+
+.game-car:nth-child(1) { filter: hue-rotate(0deg) saturate(1.5); }
+.game-car:nth-child(2) { filter: hue-rotate(36deg) saturate(1.5); }
+.game-car:nth-child(3) { filter: hue-rotate(72deg) saturate(1.5); }
+.game-car:nth-child(4) { filter: hue-rotate(108deg) saturate(1.5); }
+.game-car:nth-child(5) { filter: hue-rotate(144deg) saturate(1.5); }
+.game-car:nth-child(6) { filter: hue-rotate(180deg) saturate(1.5); }
+.game-car:nth-child(7) { filter: hue-rotate(216deg) saturate(1.5); }
+.game-car:nth-child(8) { filter: hue-rotate(252deg) saturate(1.5); }
+.game-car:nth-child(9) { filter: hue-rotate(288deg) saturate(1.5); }
+.game-car:nth-child(10) { filter: hue-rotate(324deg) saturate(1.5); }
+
+.slot-emoji {
+  position: absolute; top: 5%; left: 5%;
+  font-size: 3em;
+  z-index: 6; pointer-events: none;
+}
+
+.parking-slot[data-number="1"] .slot-emoji,
+.parking-slot[data-number="4"] .slot-emoji,
+.parking-slot[data-number="7"] .slot-emoji,
+.parking-slot[data-number="8"] .slot-emoji {
+  left: 2%;
+}
+
+.slot-caption {
+  position: absolute;
+  bottom: 5%;
+  left: 22%;
+  font-size: 2vmin;
+  font-weight: 700;
+  color: #fffbe0;
+  text-shadow: 1px 1px 2px rgba(0,0,0,0.9);
+  z-index: 7;
+  pointer-events: none;
+  white-space: nowrap;
+  font-family: Arial, sans-serif;
+}
+
+.parking-slot .task-item {
+  position: absolute;
+  top: 5%;
+  left: 32%;
+  font-size: 14px;
+  font-family: Arial, sans-serif;
+  max-width: 65%;
+  text-align: left;
+  flex: none;
+  min-height: 0;
+  line-height: 1.1;
+  z-index: 6;
+}
+
+.slot-letters {
+  position: absolute; top: 15%; left: 50%; transform: translateX(-50%);
+  font-size: 4.5vmin; font-weight: 900; color: #d32f2f;
+  text-shadow: 2px 2px 4px rgba(0,0,0,0.8), 0 0 8px rgba(255,255,255,0.6);
+  z-index: 6; letter-spacing: 0.15em;
+  pointer-events: none;
+  font-family: Arial, sans-serif;
+}
+
+.game-btn {
+  position: absolute; z-index: 200;
+  padding: 12px 28px; font-size: 2vmin; font-weight: 700;
+  border: none; border-radius: 14px; cursor: pointer;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+  color: #fff;
+}
+.btn-check {
+  background: linear-gradient(145deg, #43a047, #2e7d32);
+  bottom: calc(3% - 4px);
+  left: 50%;
+  transform: translateX(-50%);
+  display: none;
+  font-size: 2.2vmin;
+  padding: 12px 28px;
+  letter-spacing: 0.05em;
+}
+.btn-check:hover { transform: translateX(-50%); box-shadow: 0 6px 16px rgba(0,0,0,0.4); }
+.btn-check:active { transform: translateX(-50%); }
+.btn-next { background: linear-gradient(145deg, #1e88e5, #1565c0); bottom: 3%; right: 5%; display: none; }
+.btn-clear {
+  background: linear-gradient(145deg, #e53935, #b71c1c);
+  top: 15px;
+  right: 20px;
+  display: block;
+  font-size: 1.6vmin;
+  padding: 10px 18px;
+  z-index: 250;
+}
+.btn-clear:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(0,0,0,0.4); }
+.btn-clear:active { transform: translateY(0); }
+
+.error-msg {
+  position: absolute; top: 30%; left: 50%; transform: translate(-50%, -50%);
+  background: rgba(255,255,255,0.95); color: #d32f2f; font-weight: 900;
+  font-size: 4vmin; padding: 20px 40px; border-radius: 18px;
+  border: 4px solid #d32f2f; z-index: 300;
+  display: none; animation: popIn 0.3s ease-out;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+}
+@keyframes popIn { 0% { transform: translate(-50%, -50%) scale(0.5); opacity: 0; } 100% { transform: translate(-50%, -50%) scale(1); opacity: 1; } }
+
+.park-msg {
+  position: absolute; top: 30%; left: 50%; transform: translate(-50%, -50%);
+  background: rgba(255,255,255,0.95); color: #e65100; font-weight: 900;
+  font-size: 3.5vmin; padding: 18px 36px; border-radius: 18px;
+  border: 4px solid #e65100; z-index: 300;
+  display: none; animation: popIn 0.3s ease-out;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+}
+
+.cars-dock {
+  position: absolute; bottom: 1%; left: 0; width: 100%; height: 14%;
+  display: flex; justify-content: space-evenly; align-items: center;
+  z-index: 50; padding: 0 2%;
+}
+
+.final-content {
+  position: absolute; top: 35%; left: 5%; right: 5%; bottom: 5%;
+  display: flex; gap: 3%; z-index: 100;
+  align-items: flex-end;
+}
+.final-left { flex: 1; display: flex; flex-direction: column; gap: 15px; justify-content: flex-end; }
+.alphabet-box {
+  background: transparent; border-radius: 0; padding: 10px;
+  box-shadow: none;
+}
+.alphabet-title { font-size: 2.5vmin; font-weight: 900; color: #fff; text-align: center; margin-bottom: 10px; letter-spacing: 0.3em; text-shadow: 2px 2px 4px rgba(0,0,0,0.8); }
+.alphabet-grid { display: flex; flex-wrap: wrap; gap: 4px; justify-content: center; }
+.alpha-letter {
+  width: 3.5vmin; height: 3.5vmin; display: flex; align-items: center; justify-content: center;
+  font-size: 2.2vmin; font-weight: 900; border-radius: 6px;
+  background: rgba(255,255,255,0.9); color: #333;
+}
+.score-box {
+  background: transparent; border-radius: 0; padding: 10px 15px;
+  box-shadow: none;
+  text-align: center;
+}
+.score-text { font-size: 2.5vmin; font-weight: 900; color: #fff; text-shadow: 2px 2px 4px rgba(0,0,0,0.9); }
+.final-right { flex: 1.2; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; position: relative; }
+
+.final-message {
+  background: rgba(255,255,255,0.95);
+  border: 4px solid #ffffff;
+  border-radius: 18px;
+  padding: 25px;
+  box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+  text-align: center;
+  max-width: 90%;
+  position: relative;
+  z-index: 2;
+  margin-bottom: 7px;
+}
+.final-title { font-size: 2.8vmin; font-weight: 900; color: #d32f2f; margin-bottom: 15px; }
+.final-poem { font-size: 2.4vmin; font-weight: 900; color: #1b5e20; line-height: 1.7; }
+
+.hearts-container {
+  position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+  pointer-events: none; z-index: 90; overflow: hidden;
+}
+.heart {
+  position: absolute; font-size: 3vmin;
+  animation: heartFloat linear infinite;
+}
+@keyframes heartFloat {
+  0% { transform: translateY(100vh) rotate(0deg); opacity: 1; }
+  100% { transform: translateY(-20vh) rotate(360deg); opacity: 0.7; }
+}
+
+.parking-slot.highlight { background: #6fa85c; }
+
+@media screen and (max-width: 1024px) {
+  .game-car { width: 14vmin; height: 14vmin; }
+  .game-car .car-emoji-inner { font-size: 7em; }
+  .game-car .letter-badge { font-size: 5vmin; }
+  .game-car .letter-badge.uppercase { font-size: 7vmin; }
+  .slot-letters { font-size: 4vmin; }
+  .parking-slot { flex: 1 1 calc(20vmin + 6px); max-width: calc(24vmin + 6px); }
+  .page-title { font-size: 2.2vmin; padding: 6px 14px; }
+  .btn-clear { font-size: 1.4vmin; padding: 8px 14px; }
+  .btn-check { font-size: 2vmin; padding: 10px 22px; }
+  .task-item { font-size: 13px; }
+}
+
+@media screen and (max-width: 768px) {
+  .game-car { width: 16vmin; height: 16vmin; }
+  .game-car .car-emoji-inner { font-size: 6em; }
+  .game-car .letter-badge { font-size: 4.5vmin; }
+  .game-car .letter-badge.uppercase { font-size: 6.5vmin; }
+  .slot-letters { font-size: 3.5vmin; }
+  .parking-slot { flex: 1 1 calc(18vmin + 6px); max-width: calc(22vmin + 6px); }
+  .page-title { font-size: 2vmin; padding: 5px 12px; top: 10px; left: 10px; }
+  .btn-clear { font-size: 1.2vmin; padding: 6px 12px; top: 10px; right: 10px; }
+  .btn-check { font-size: 1.8vmin; padding: 10px 20px; }
+  .task-item { font-size: 12px; }
+  .slot-caption { font-size: 1.8vmin; }
+  .parking-lot { transform: translateY(35px); gap: 0.8%; }
+  .cars-dock { height: 16%; bottom: 0.5%; }
+  .final-content { top: 30%; bottom: 3%; gap: 2%; }
+  .alphabet-grid { gap: 3px; }
+  .alpha-letter { width: 3vmin; height: 3vmin; font-size: 2vmin; }
+  .final-title { font-size: 2.4vmin; }
+  .final-poem { font-size: 2vmin; }
+}
+
+@media screen and (max-width: 480px) {
+  .game-car { width: 18vmin; height: 18vmin; }
+  .game-car .car-emoji-inner { font-size: 5em; }
+  .game-car .letter-badge { font-size: 4vmin; }
+  .game-car .letter-badge.uppercase { font-size: 6vmin; }
+  .slot-letters { font-size: 3vmin; }
+  .parking-slot { flex: 1 1 calc(16vmin + 6px); max-width: calc(20vmin + 6px); }
+  .page-title { font-size: 1.8vmin; padding: 4px 10px; }
+  .btn-clear { font-size: 1vmin; padding: 5px 10px; }
+  .btn-check { font-size: 1.6vmin; padding: 8px 16px; }
+  .task-item { font-size: 11px; }
+  .slot-caption { font-size: 1.6vmin; }
+  .parking-lot { transform: translateY(30px); padding: 0 2%; }
+  .cars-dock { height: 18%; }
+  .final-content { top: 25%; bottom: 2%; flex-direction: column; }
+  .final-left, .final-right { flex: none; width: 100%; }
+  .alphabet-grid { gap: 2px; }
+  .alpha-letter { width: 2.5vmin; height: 2.5vmin; font-size: 1.8vmin; }
+  .final-title { font-size: 2.2vmin; }
+  .final-poem { font-size: 1.8vmin; line-height: 1.5; }
+  .heart { font-size: 2.5vmin; }
+}
+
+@media screen and (max-width: 360px) {
+  .game-car { width: 20vmin; height: 20vmin; }
+  .game-car .car-emoji-inner { font-size: 4.5em; }
+  .game-car .letter-badge { font-size: 3.5vmin; }
+  .game-car .letter-badge.uppercase { font-size: 5.5vmin; }
+  .slot-letters { font-size: 2.8vmin; }
+  .parking-slot { flex: 1 1 calc(14vmin + 6px); max-width: calc(18vmin + 6px); }
+  .page-title { font-size: 1.6vmin; }
+  .btn-clear { font-size: 0.9vmin; }
+  .btn-check { font-size: 1.4vmin; padding: 6px 14px; }
+  .task-item { font-size: 10px; }
+  .cars-dock { height: 20%; }
+  .final-content { top: 20%; bottom: 1%; }
+  .alphabet-grid { gap: 2px; }
+  .alpha-letter { width: 2.2vmin; height: 2.2vmin; font-size: 1.6vmin; }
+  .final-title { font-size: 2vmin; }
+  .final-poem { font-size: 1.6vmin; }
+}
+
+@media screen and (orientation: landscape) and (max-height: 500px) {
+  .game-car { width: 12vmin; height: 12vmin; }
+  .game-car .car-emoji-inner { font-size: 6em; }
+  .game-car .letter-badge { font-size: 4vmin; }
+  .game-car .letter-badge.uppercase { font-size: 6vmin; }
+  .slot-letters { font-size: 3.5vmin; }
+  .parking-slot { flex: 1 1 calc(20vmin + 6px); max-width: calc(24vmin + 6px); }
+  .parking-lot { transform: translateY(25px); }
+  .cars-dock { height: 15%; }
+  .btn-check { font-size: 1.8vmin; padding: 8px 18px; }
+  .final-content { top: 20%; bottom: 2%; }
+  .alphabet-grid { gap: 3px; }
+  .alpha-letter { width: 2.8vmin; height: 2.8vmin; }
+}
+
+@media screen and (min-height: 900px) {
+  .game-car { width: 10vmin; height: 10vmin; }
+  .game-car .car-emoji-inner { font-size: 9em; }
+  .game-car .letter-badge { font-size: 6vmin; }
+  .game-car .letter-badge.uppercase { font-size: 8.5vmin; }
+  .slot-letters { font-size: 5vmin; }
+  .parking-slot { flex: 1 1 calc(24vmin + 6px); max-width: calc(28vmin + 6px); }
+  .parking-lot { transform: translateY(50px); }
+  .cars-dock { height: 12%; }
+  .btn-check { font-size: 2.5vmin; padding: 14px 32px; }
+  .task-item { font-size: 16px; }
+  .slot-caption { font-size: 2.4vmin; }
+  .final-content { top: 40%; bottom: 8%; }
+  .alphabet-grid { gap: 5px; }
+  .alpha-letter { width: 4vmin; height: 4vmin; font-size: 2.5vmin; }
+  .final-title { font-size: 3vmin; }
+  .final-poem { font-size: 2.6vmin; }
+}
+</style>
+</head>
+<body>
+
+<!-- ==================== СТРАНИЦА 1 ==================== -->
+<div class="page active" id="page1">
+<div class="game-scene">
+  <div class="page-title">СТРАНИЦА 1</div>
+  <div class="sun"></div>
+  <div class="cloud cloud1"></div><div class="cloud cloud2"></div><div class="cloud cloud3"></div><div class="cloud cloud4"></div>
+  <div class="bird bird1">◠◠</div><div class="bird bird2">◠◠</div><div class="bird bird3">◠◠</div>
+  <div class="buildings-back">
+    <div class="building"><div class="window-grid"><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span></div></div>
+    <div class="building building-tall"><div class="window-grid"><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span></div></div>
+    <div class="building"><div class="window-grid"><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span></div></div>
+    <div class="building building-tall"><div class="window-grid"><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span></div></div>
+    <div class="building"><div class="window-grid"><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span></div></div>
+    <div class="building"><div class="window-grid"><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span></div></div>
+    <div class="building building-tall"><div class="window-grid"><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span></div></div>
+  </div>
+  <div class="sidewalk"></div>
+  <div class="tree tree1"><div class="tree-top"></div><div class="tree-trunk"></div></div>
+  <div class="tree tree2"><div class="tree-top"></div><div class="tree-trunk"></div></div>
+  <div class="tree tree3"><div class="tree-top"></div><div class="tree-trunk"></div></div>
+  <div class="tree tree4"><div class="tree-top"></div><div class="tree-trunk"></div></div>
+  <div class="tree tree5"><div class="tree-top"></div><div class="tree-trunk"></div></div>
+  <div class="tree tree6"><div class="tree-top"></div><div class="tree-trunk"></div></div>
+  <div class="road-area">
+    <div class="parking-lot" id="parking1">
+      <div class="parking-slot" data-number="1" data-answer="А"><div class="slot-emoji">🦈</div><div class="slot-caption">акула</div><div class="task-item">Назови первый<br>звук в слове.</div></div>
+      <div class="parking-slot" data-number="2" data-answer="У"><div class="slot-emoji">🐌</div><div class="slot-caption">улитка</div><div class="task-item">Назови первый<br>звук в слове.</div></div>
+      <div class="parking-slot" data-number="3" data-answer="О"><div class="slot-emoji">🔪</div><div class="slot-caption">нож</div><div class="task-item">Назови второй<br>звук в слове.</div></div>
+      <div class="parking-slot" data-number="4" data-answer="И"><div class="slot-emoji">🪡</div><div class="slot-caption">игла</div><div class="task-item">Назови первый<br>звук в слове.</div></div>
+      <div class="parking-slot" data-number="5" data-answer="а"><div class="slot-emoji">🍊</div><div class="slot-caption">апельсин</div><div class="task-item">Назови первый<br>звук в слове.</div></div>
+      <div class="parking-slot" data-number="6" data-answer="у"><div class="slot-emoji">🧄</div><div class="slot-caption">лук</div><div class="task-item">Назови второй<br>звук в слове.</div></div>
+      <div class="parking-slot" data-number="7" data-answer="о"><div class="slot-emoji">🐘</div><div class="slot-caption">слон</div><div class="task-item">Назови третий<br>звук в слове.</div></div>
+      <div class="parking-slot" data-number="8" data-answer="и"><div class="slot-emoji">🧵</div><div class="slot-caption">нитки</div><div class="task-item">Назови второй<br>и пятый звук в слове.</div></div>
+    </div>
+  </div>
+  <div class="car-emoji car1">🚗</div><div class="car-emoji car2">🚑</div><div class="car-emoji car3">🚙</div>
+  <div class="car-emoji car4">🚛</div><div class="car-emoji car5">🚌</div><div class="car-emoji car6">🚕</div><div class="car-emoji car7">🛻</div>
+  <div class="cars-dock" id="dock1"></div>
+  <button class="game-btn btn-check" id="check1">Автобусы припаркованы</button>
+  <button class="game-btn btn-next" id="next1">Далее</button>
+  <button class="game-btn btn-clear" id="clear1">Очистить страницу</button>
+  <div class="error-msg" id="error1">Ошибка!</div>
+  <div class="park-msg" id="parkmsg1">Припаркуй автобус!</div>
+</div>
+</div>
+
+<!-- ==================== СТРАНИЦА 2 ==================== -->
+<div class="page" id="page2">
+<div class="game-scene">
+  <div class="page-title">СТРАНИЦА 2</div>
+  <div class="sun"></div>
+  <div class="cloud cloud1"></div><div class="cloud cloud2"></div><div class="cloud cloud3"></div><div class="cloud cloud4"></div>
+  <div class="bird bird1">◠◠</div><div class="bird bird2">◠◠</div><div class="bird bird3">◠◠</div>
+  <div class="buildings-back">
+    <div class="building"><div class="window-grid"><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span></div></div>
+    <div class="building building-tall"><div class="window-grid"><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span></div></div>
+    <div class="building"><div class="window-grid"><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span></div></div>
+    <div class="building building-tall"><div class="window-grid"><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span></div></div>
+    <div class="building"><div class="window-grid"><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span></div></div>
+    <div class="building"><div class="window-grid"><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span></div></div>
+    <div class="building building-tall"><div class="window-grid"><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span></div></div>
+  </div>
+  <div class="sidewalk"></div>
+  <div class="tree tree1"><div class="tree-top"></div><div class="tree-trunk"></div></div>
+  <div class="tree tree2"><div class="tree-top"></div><div class="tree-trunk"></div></div>
+  <div class="tree tree3"><div class="tree-top"></div><div class="tree-trunk"></div></div>
+  <div class="tree tree4"><div class="tree-top"></div><div class="tree-trunk"></div></div>
+  <div class="tree tree5"><div class="tree-top"></div><div class="tree-trunk"></div></div>
+  <div class="tree tree6"><div class="tree-top"></div><div class="tree-trunk"></div></div>
+  <div class="road-area">
+    <div class="parking-lot" id="parking2"></div>
+  </div>
+  <div class="car-emoji car1">🚗</div><div class="car-emoji car2">🚑</div><div class="car-emoji car3">🚙</div>
+  <div class="car-emoji car4">🚛</div><div class="car-emoji car5">🚌</div><div class="car-emoji car6">🚕</div><div class="car-emoji car7">🛻</div>
+  <div class="cars-dock" id="dock2"></div>
+  <button class="game-btn btn-check" id="check2">Автобусы припаркованы</button>
+  <button class="game-btn btn-next" id="next2">Далее</button>
+  <button class="game-btn btn-clear" id="clear2">Очистить страницу</button>
+  <div class="error-msg" id="error2">Ошибка!</div>
+  <div class="park-msg" id="parkmsg2">Припаркуй автобусы!</div>
+</div>
+</div>
+
+<!-- ==================== СТРАНИЦА 3 ==================== -->
+<div class="page" id="page3">
+<div class="game-scene">
+  <div class="page-title">СТРАНИЦА 3</div>
+  <div class="sun"></div>
+  <div class="cloud cloud1"></div><div class="cloud cloud2"></div><div class="cloud cloud3"></div><div class="cloud cloud4"></div>
+  <div class="bird bird1">◠◠</div><div class="bird bird2">◠◠</div><div class="bird bird3">◠◠</div>
+  <div class="buildings-back">
+    <div class="building"><div class="window-grid"><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span></div></div>
+    <div class="building building-tall"><div class="window-grid"><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span></div></div>
+    <div class="building"><div class="window-grid"><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span></div></div>
+    <div class="building building-tall"><div class="window-grid"><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span></div></div>
+    <div class="building"><div class="window-grid"><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span></div></div>
+    <div class="building"><div class="window-grid"><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span></div></div>
+    <div class="building building-tall"><div class="window-grid"><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span></div></div>
+  </div>
+  <div class="sidewalk"></div>
+  <div class="tree tree1"><div class="tree-top"></div><div class="tree-trunk"></div></div>
+  <div class="tree tree2"><div class="tree-top"></div><div class="tree-trunk"></div></div>
+  <div class="tree tree3"><div class="tree-top"></div><div class="tree-trunk"></div></div>
+  <div class="tree tree4"><div class="tree-top"></div><div class="tree-trunk"></div></div>
+  <div class="tree tree5"><div class="tree-top"></div><div class="tree-trunk"></div></div>
+  <div class="tree tree6"><div class="tree-top"></div><div class="tree-trunk"></div></div>
+  <div class="road-area">
+    <div class="parking-lot" id="parking3"></div>
+  </div>
+  <div class="car-emoji car1">🚗</div><div class="car-emoji car2">🚑</div><div class="car-emoji car3">🚙</div>
+  <div class="car-emoji car4">🚛</div><div class="car-emoji car5">🚌</div><div class="car-emoji car6">🚕</div><div class="car-emoji car7">🛻</div>
+  <div class="cars-dock" id="dock3"></div>
+  <button class="game-btn btn-check" id="check3">Автобусы припаркованы</button>
+  <button class="game-btn btn-next" id="next3">Далее</button>
+  <button class="game-btn btn-clear" id="clear3">Очистить страницу</button>
+  <div class="error-msg" id="error3">Ошибка!</div>
+  <div class="park-msg" id="parkmsg3">Припаркуй автобусы!</div>
+</div>
+</div>
+
+<!-- ==================== СТРАНИЦА 4 ==================== -->
+<div class="page" id="page4">
+<div class="game-scene">
+  <div class="page-title">СТРАНИЦА 4</div>
+  <div class="sun"></div>
+  <div class="cloud cloud1"></div><div class="cloud cloud2"></div><div class="cloud cloud3"></div><div class="cloud cloud4"></div>
+  <div class="bird bird1">◠◠</div><div class="bird bird2">◠◠</div><div class="bird bird3">◠◠</div>
+  <div class="buildings-back">
+    <div class="building"><div class="window-grid"><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span></div></div>
+    <div class="building building-tall"><div class="window-grid"><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span></div></div>
+    <div class="building"><div class="window-grid"><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span></div></div>
+    <div class="building building-tall"><div class="window-grid"><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span></div></div>
+    <div class="building"><div class="window-grid"><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span></div></div>
+    <div class="building"><div class="window-grid"><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span></div></div>
+    <div class="building building-tall"><div class="window-grid"><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span></div></div>
+  </div>
+  <div class="sidewalk"></div>
+  <div class="tree tree1"><div class="tree-top"></div><div class="tree-trunk"></div></div>
+  <div class="tree tree2"><div class="tree-top"></div><div class="tree-trunk"></div></div>
+  <div class="tree tree3"><div class="tree-top"></div><div class="tree-trunk"></div></div>
+  <div class="tree tree4"><div class="tree-top"></div><div class="tree-trunk"></div></div>
+  <div class="tree tree5"><div class="tree-top"></div><div class="tree-trunk"></div></div>
+  <div class="tree tree6"><div class="tree-top"></div><div class="tree-trunk"></div></div>
+  <div class="road-area">
+    <div class="parking-lot" id="parking4"></div>
+  </div>
+  <div class="car-emoji car1">🚗</div><div class="car-emoji car2">🚑</div><div class="car-emoji car3">🚙</div>
+  <div class="car-emoji car4">🚛</div><div class="car-emoji car5">🚌</div><div class="car-emoji car6">🚕</div><div class="car-emoji car7">🛻</div>
+  <div class="cars-dock" id="dock4"></div>
+  <button class="game-btn btn-check" id="check4">Автобусы припаркованы</button>
+  <button class="game-btn btn-next" id="next4">Далее</button>
+  <button class="game-btn btn-clear" id="clear4">Очистить страницу</button>
+  <div class="error-msg" id="error4">Ошибка!</div>
+  <div class="park-msg" id="parkmsg4">Припаркуй автобусы!</div>
+</div>
+</div>
+
+<!-- ==================== СТРАНИЦА 5 ==================== -->
+<div class="page" id="page5">
+<div class="game-scene">
+  <div class="page-title">СТРАНИЦА 5</div>
+  <div class="sun"></div>
+  <div class="cloud cloud1"></div><div class="cloud cloud2"></div><div class="cloud cloud3"></div><div class="cloud cloud4"></div>
+  <div class="bird bird1">◠◠</div><div class="bird bird2">◠◠</div><div class="bird bird3">◠◠</div>
+  <div class="buildings-back">
+    <div class="building"><div class="window-grid"><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span></div></div>
+    <div class="building building-tall"><div class="window-grid"><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span></div></div>
+    <div class="building"><div class="window-grid"><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span></div></div>
+    <div class="building building-tall"><div class="window-grid"><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span></div></div>
+    <div class="building"><div class="window-grid"><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span></div></div>
+    <div class="building"><div class="window-grid"><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span></div></div>
+    <div class="building building-tall"><div class="window-grid"><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span></div></div>
+  </div>
+  <div class="sidewalk"></div>
+  <div class="tree tree1"><div class="tree-top"></div><div class="tree-trunk"></div></div>
+  <div class="tree tree2"><div class="tree-top"></div><div class="tree-trunk"></div></div>
+  <div class="tree tree3"><div class="tree-top"></div><div class="tree-trunk"></div></div>
+  <div class="tree tree4"><div class="tree-top"></div><div class="tree-trunk"></div></div>
+  <div class="tree tree5"><div class="tree-top"></div><div class="tree-trunk"></div></div>
+  <div class="tree tree6"><div class="tree-top"></div><div class="tree-trunk"></div></div>
+  <div class="road-area">
+    <div class="parking-lot" id="parking5"></div>
+  </div>
+  <div class="car-emoji car1">🚗</div><div class="car-emoji car2">🚑</div><div class="car-emoji car3">🚙</div>
+  <div class="car-emoji car4">🚛</div><div class="car-emoji car5">🚌</div><div class="car-emoji car6">🚕</div><div class="car-emoji car7">🛻</div>
+  <div class="cars-dock" id="dock5"></div>
+  <button class="game-btn btn-check" id="check5">Автобусы припаркованы</button>
+  <button class="game-btn btn-next" id="next5">Далее</button>
+  <button class="game-btn btn-clear" id="clear5">Очистить страницу</button>
+  <div class="error-msg" id="error5">Ошибка!</div>
+  <div class="park-msg" id="parkmsg5">Припаркуй автобусы!</div>
+</div>
+</div>
+
+<!-- ==================== СТРАНИЦА 6 ==================== -->
+<div class="page" id="page6">
+<div class="game-scene">
+  <div class="page-title">СТРАНИЦА 6</div>
+  <div class="sun"></div>
+  <div class="cloud cloud1"></div><div class="cloud cloud2"></div><div class="cloud cloud3"></div><div class="cloud cloud4"></div>
+  <div class="bird bird1">◠◠</div><div class="bird bird2">◠◠</div><div class="bird bird3">◠◠</div>
+  <div class="buildings-back">
+    <div class="building"><div class="window-grid"><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span></div></div>
+    <div class="building building-tall"><div class="window-grid"><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span></div></div>
+    <div class="building"><div class="window-grid"><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span></div></div>
+    <div class="building building-tall"><div class="window-grid"><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span></div></div>
+    <div class="building"><div class="window-grid"><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span></div></div>
+    <div class="building"><div class="window-grid"><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span></div></div>
+    <div class="building building-tall"><div class="window-grid"><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span></div></div>
+  </div>
+  <div class="sidewalk"></div>
+  <div class="tree tree1"><div class="tree-top"></div><div class="tree-trunk"></div></div>
+  <div class="tree tree2"><div class="tree-top"></div><div class="tree-trunk"></div></div>
+  <div class="tree tree3"><div class="tree-top"></div><div class="tree-trunk"></div></div>
+  <div class="tree tree4"><div class="tree-top"></div><div class="tree-trunk"></div></div>
+  <div class="tree tree5"><div class="tree-top"></div><div class="tree-trunk"></div></div>
+  <div class="tree tree6"><div class="tree-top"></div><div class="tree-trunk"></div></div>
+  <div class="road-area">
+    <div class="parking-lot" id="parking6"></div>
+  </div>
+  <div class="car-emoji car1">🚗</div><div class="car-emoji car2">🚑</div><div class="car-emoji car3">🚙</div>
+  <div class="car-emoji car4">🚛</div><div class="car-emoji car5">🚌</div><div class="car-emoji car6">🚕</div><div class="car-emoji car7">🛻</div>
+  <div class="cars-dock" id="dock6"></div>
+  <button class="game-btn btn-check" id="check6">Автобусы припаркованы</button>
+  <button class="game-btn btn-next" id="next6">Далее</button>
+  <button class="game-btn btn-clear" id="clear6">Очистить страницу</button>
+  <div class="error-msg" id="error6">Ошибка!</div>
+  <div class="park-msg" id="parkmsg6">Припаркуй автобусы!</div>
+</div>
+</div>
+
+<!-- ==================== СТРАНИЦА 7 ==================== -->
+<div class="page" id="page7">
+<div class="game-scene">
+  <div class="page-title">СТРАНИЦА 7</div>
+  <div class="sun"></div>
+  <div class="cloud cloud1"></div><div class="cloud cloud2"></div><div class="cloud cloud3"></div><div class="cloud cloud4"></div>
+  <div class="bird bird1">◠◠</div><div class="bird bird2">◠◠</div><div class="bird bird3">◠◠</div>
+  <div class="buildings-back">
+    <div class="building"><div class="window-grid"><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span></div></div>
+    <div class="building building-tall"><div class="window-grid"><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span></div></div>
+    <div class="building"><div class="window-grid"><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span></div></div>
+    <div class="building building-tall"><div class="window-grid"><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span></div></div>
+    <div class="building"><div class="window-grid"><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span></div></div>
+    <div class="building"><div class="window-grid"><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span></div></div>
+    <div class="building building-tall"><div class="window-grid"><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span><span class="window"></span></div></div>
+  </div>
+  <div class="sidewalk"></div>
+  <div class="tree tree1"><div class="tree-top"></div><div class="tree-trunk"></div></div>
+  <div class="tree tree2"><div class="tree-top"></div><div class="tree-trunk"></div></div>
+  <div class="tree tree3"><div class="tree-top"></div><div class="tree-trunk"></div></div>
+  <div class="tree tree4"><div class="tree-top"></div><div class="tree-trunk"></div></div>
+  <div class="tree tree5"><div class="tree-top"></div><div class="tree-trunk"></div></div>
+  <div class="tree tree6"><div class="tree-top"></div><div class="tree-trunk"></div></div>
+  <div class="road-area">
+    <div style="height:100%;"></div>
+  </div>
+  <div class="car-emoji car1">🚗</div><div class="car-emoji car2">🚑</div><div class="car-emoji car3">🚙</div>
+  <div class="car-emoji car4">🚛</div><div class="car-emoji car5">🚌</div><div class="car-emoji car6">🚕</div><div class="car-emoji car7">🛻</div>
+  <div class="hearts-container" id="heartsContainer"></div>
+  <div class="final-content">
+    <div class="final-left">
+      <div class="alphabet-box">
+        <div class="alphabet-title">А Л Ф А В И Т</div>
+        <div class="alphabet-grid" id="alphabetGrid"></div>
+      </div>
+      <div class="score-box">
+        <div class="score-text" id="scoreText">Учёт автобусов: допущено ошибок – 0</div>
+      </div>
+    </div>
+    <div class="final-right">
+      <div class="final-message" id="finalMessage"></div>
+    </div>
+  </div>
+</div>
+</div>
+
+<script>
+const pageData = {
+  1: { cars: ['И','о','а','У','у','А','и','О'], answers: [['А','а'],['У','у'],['О','о'],['И','и'],['А','а'],['У','у'],['О','о'],['И','и']], type: 'single' },
+  2: { cars: ['А','а','а','а','О','О','У','у','И','и'], slots: ['АО','аи','Уа','Иа','уО'], type: 'pair' },
+  3: { cars: ['А','а','а','О','О','У','у','И','И','и'], slots: ['иО','ау','УИ','Иа','АО'], type: 'pair' },
+  4: { cars: ['А','а','О','о','У','У','у','И','И','и'], slots: ['Ии','Аа','Уу','Оо','ИУ'], type: 'pair' },
+  5: { cars: ['А','а','О','У','У','У','у','у','И','и'], slots: ['УА','ИУ','ОУ','ау','уи'], type: 'pair' },
+  6: { cars: ['А','а','а','О','о','о','у','И','и','и'], slots: ['иА','оа','уИ','Оа','ои'], type: 'pair' }
+};
+
+const carEmojis = ['🚍','🚍','🚍','🚍','🚍','🚍','🚍','🚍','🚍','🚍'];
+let totalErrorPages = 0;
+let currentPage = 1;
+
+function isUppercase(letter) {
+  return letter === letter.toUpperCase() && letter !== letter.toLowerCase();
+}
+
+function playWinSound() {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const notes = [523.25, 659.25, 783.99, 1046.50];
+    notes.forEach((freq, i) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.value = freq;
+      gain.gain.setValueAtTime(0, ctx.currentTime + i * 0.15);
+      gain.gain.linearRampToValueAtTime(0.3, ctx.currentTime + i * 0.15 + 0.05);
+      gain.gain.linearRampToValueAtTime(0, ctx.currentTime + i * 0.15 + 0.4);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(ctx.currentTime + i * 0.15);
+      osc.stop(ctx.currentTime + i * 0.15 + 0.5);
+    });
+  } catch(e) {}
+}
+
+function clearPage(pageNum) {
+  const dock = document.getElementById('dock' + pageNum);
+  if (!dock) return;
+  document.querySelectorAll(`#page${pageNum} .game-car.parked`).forEach(car => {
+    car.classList.remove('parked');
+    car.dataset.slotNumber = '';
+    car.style.position = 'relative';
+    car.style.left = '';
+    car.style.top = '';
+    car.style.margin = '';
+    dock.appendChild(car);
+  });
+  document.querySelectorAll(`body > .game-car`).forEach(car => {
+    const data = pageData[pageNum];
+    if (data && data.cars.includes(car.dataset.letter)) {
+      car.classList.remove('parked');
+      car.dataset.slotNumber = '';
+      car.style.position = 'relative';
+      car.style.left = '';
+      car.style.top = '';
+      car.style.margin = '';
+      dock.appendChild(car);
+    }
+  });
+  document.querySelectorAll(`#page${pageNum} .parking-slot`).forEach(slot => {
+    slot.dataset.parked = '';
+  });
+  const checkBtn = document.getElementById('check' + pageNum);
+  const nextBtn = document.getElementById('next' + pageNum);
+  const errorMsg = document.getElementById('error' + pageNum);
+  const parkMsg = document.getElementById('parkmsg' + pageNum);
+  if (checkBtn) checkBtn.style.display = 'none';
+  if (nextBtn) nextBtn.style.display = 'none';
+  if (errorMsg) errorMsg.style.display = 'none';
+  if (parkMsg) parkMsg.style.display = 'none';
+}
+
+function cleanupPage(pageNum) {
+  document.querySelectorAll(`#page${pageNum} .game-car`).forEach(car => {
+    if (!car.closest('.cars-dock')) car.remove();
+  });
+  document.querySelectorAll(`body > .game-car`).forEach(car => {
+    car.remove();
+  });
+  document.querySelectorAll(`#page${pageNum} .parking-slot`).forEach(slot => {
+    slot.dataset.parked = '';
+  });
+  const checkBtn = document.getElementById('check' + pageNum);
+  const nextBtn = document.getElementById('next' + pageNum);
+  const errorMsg = document.getElementById('error' + pageNum);
+  const parkMsg = document.getElementById('parkmsg' + pageNum);
+  if (checkBtn) checkBtn.style.display = 'none';
+  if (nextBtn) nextBtn.style.display = 'none';
+  if (errorMsg) errorMsg.style.display = 'none';
+  if (parkMsg) parkMsg.style.display = 'none';
+}
+
+function goToPage(num) {
+  cleanupPage(currentPage);
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page' + num).classList.add('active');
+  currentPage = num;
+  if (num === 1) {
+    initPage1();
+  } else if (num >= 2 && num <= 6) {
+    initPairPage(num);
+  } else if (num === 7) {
+    showFinalPage();
+  }
+}
+
+function initPage1() {
+  cleanupPage(1);
+  const dock = document.getElementById('dock1');
+  dock.innerHTML = '';
+  const data = pageData[1];
+  data.cars.forEach((letter, i) => {
+    const car = document.createElement('div');
+    car.className = 'game-car';
+    car.dataset.letter = letter;
+    car.dataset.originalIndex = i;
+    car.innerHTML = `<span class="car-emoji-inner">${carEmojis[i]}</span><div class="letter-badge ${isUppercase(letter) ? 'uppercase' : ''}">${letter}</div>`;
+    car.style.position = 'relative';
+    dock.appendChild(car);
+    makeCarDraggable(car, 1);
+  });
+}
+
+function initPairPage(pageNum) {
+  const parking = document.getElementById('parking' + pageNum);
+  const dock = document.getElementById('dock' + pageNum);
+  parking.innerHTML = '';
+  dock.innerHTML = '';
+  const data = pageData[pageNum];
+  data.slots.forEach((letters, i) => {
+    const slot = document.createElement('div');
+    slot.className = 'parking-slot';
+    slot.dataset.number = i + 1;
+    slot.dataset.answer = letters;
+    slot.dataset.parked = '';
+    slot.innerHTML = `<div class="slot-letters">${letters}</div>`;
+    parking.appendChild(slot);
+  });
+  data.cars.forEach((letter, i) => {
+    const car = document.createElement('div');
+    car.className = 'game-car';
+    car.dataset.letter = letter;
+    car.innerHTML = `<span class="car-emoji-inner">${carEmojis[i]}</span><div class="letter-badge ${isUppercase(letter) ? 'uppercase' : ''}">${letter}</div>`;
+    car.style.position = 'relative';
+    dock.appendChild(car);
+    makeCarDraggable(car, pageNum);
+  });
+}
+
+function makeCarDraggable(el, pageNum) {
+  let isDragging = false;
+  let hasMoved = false;
+  let startX, startY, origLeft, origTop;
+
+  el.addEventListener('mousedown', startDrag);
+  el.addEventListener('touchstart', startDrag, {passive: false});
+
+  function startDrag(e) {
+    if (el.classList.contains('parked')) return;
+    e.preventDefault();
+    const touch = e.touches ? e.touches[0] : e;
+    startX = touch.clientX;
+    startY = touch.clientY;
+    const rect = el.getBoundingClientRect();
+    origLeft = rect.left;
+    origTop = rect.top;
+    
+    document.addEventListener('mousemove', onDrag);
+    document.addEventListener('touchmove', onDrag, {passive: false});
+    document.addEventListener('mouseup', endDrag);
+    document.addEventListener('touchend', endDrag);
+  }
+
+  function onDrag(e) {
+    e.preventDefault();
+    const touch = e.touches ? e.touches[0] : e;
+    const dx = touch.clientX - startX;
+    const dy = touch.clientY - startY;
+    
+    if (!hasMoved && (Math.abs(dx) > 5 || Math.abs(dy) > 5)) {
+      hasMoved = true;
+      isDragging = true;
+      el.classList.add('dragging');
+      el.style.position = 'fixed';
+      el.style.left = origLeft + 'px';
+      el.style.top = origTop + 'px';
+      el.style.margin = '0';
+      document.body.appendChild(el);
+    }
+    
+    if (isDragging) {
+      el.style.left = (origLeft + dx) + 'px';
+      el.style.top = (origTop + dy) + 'px';
+      document.querySelectorAll('#page' + pageNum + ' .parking-slot').forEach(s => s.classList.remove('highlight'));
+      const slot = getSlotUnder(touch.clientX, touch.clientY, pageNum);
+      if (slot) slot.classList.add('highlight');
+    }
+  }
+
+  function endDrag(e) {
+    document.removeEventListener('mousemove', onDrag);
+    document.removeEventListener('touchmove', onDrag);
+    document.removeEventListener('mouseup', endDrag);
+    document.removeEventListener('touchend', endDrag);
+    
+    el.classList.remove('dragging');
+    
+    if (!isDragging) {
+      hasMoved = false;
+      return;
+    }
+    
+    isDragging = false;
+    hasMoved = false;
+    const touch = e.changedTouches ? e.changedTouches[0] : e;
+    const slot = getSlotUnder(touch.clientX, touch.clientY, pageNum);
+    document.querySelectorAll('#page' + pageNum + ' .parking-slot').forEach(s => s.classList.remove('highlight'));
+    
+    if (slot) {
+      parkCar(el, slot, pageNum);
+    } else {
+      returnCarToDock(el, pageNum);
+    }
+  }
+}
+
+function getSlotUnder(x, y, pageNum) {
+  const slots = document.querySelectorAll('#page' + pageNum + ' .parking-slot');
+  for (let slot of slots) {
+    const rect = slot.getBoundingClientRect();
+    if (x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom) {
+      return slot;
+    }
+  }
+  return null;
+}
+
+function parkCar(carEl, slot, pageNum) {
+  const data = pageData[pageNum];
+  const slotNum = parseInt(slot.dataset.number);
+  
+  if (data.type === 'single') {
+    if (slot.dataset.parked) {
+      returnCarToDock(carEl, pageNum);
+      return;
+    }
+    slot.dataset.parked = carEl.dataset.letter;
+    carEl.classList.add('parked');
+    const rect = slot.getBoundingClientRect();
+    carEl.style.position = 'fixed';
+    
+    carEl.style.left = (rect.left + rect.width/2 - carEl.offsetWidth/2) + 'px';
+    carEl.style.top = (rect.top + rect.height/2 - carEl.offsetHeight/2) + 'px';
+    
+    carEl.dataset.slotNumber = slot.dataset.number;
+    playWinSound();
+    checkAllCarsParked(pageNum);
+  } else {
+    const parked = slot.dataset.parked ? slot.dataset.parked.split(',') : [];
+    if (parked.length >= 2) {
+      returnCarToDock(carEl, pageNum);
+      return;
+    }
+    if (parked.includes(carEl.dataset.letter)) {
+      returnCarToDock(carEl, pageNum);
+      return;
+    }
+    parked.push(carEl.dataset.letter);
+    slot.dataset.parked = parked.join(',');
+    carEl.classList.add('parked');
+    const rect = slot.getBoundingClientRect();
+    
+    const offsetX = parked.length === 1 ? -carEl.offsetWidth * 0.7 : carEl.offsetWidth * 0.7;
+    carEl.style.position = 'fixed';
+    carEl.style.left = (rect.left + rect.width/2 - carEl.offsetWidth/2 + offsetX) + 'px';
+    carEl.style.top = (rect.top + rect.height/2 - carEl.offsetHeight/2) + 'px';
+    
+    carEl.dataset.slotNumber = slot.dataset.number;
+    playWinSound();
+    checkAllCarsParked(pageNum);
+  }
+}
+
+function checkAllCarsParked(pageNum) {
+  const dock = document.getElementById('dock' + pageNum);
+  const remainingCars = dock.querySelectorAll('.game-car:not(.parked)');
+  if (remainingCars.length === 0) {
+    document.getElementById('check' + pageNum).style.display = 'block';
+  }
+}
+
+function returnCarToDock(carEl, pageNum) {
+  const dock = document.getElementById('dock' + pageNum);
+  carEl.style.position = 'relative';
+  carEl.style.left = '';
+  carEl.style.top = '';
+  carEl.style.margin = '';
+  dock.appendChild(carEl);
+}
+
+function checkPage(pageNum) {
+  const data = pageData[pageNum];
+  const parking = document.getElementById('parking' + pageNum);
+  const slots = parking.querySelectorAll('.parking-slot');
+  let allCorrect = true;
+  let allFilled = true;
+  
+  slots.forEach((slot) => {
+    const slotNum = parseInt(slot.dataset.number);
+    const parked = slot.dataset.parked;
+    
+    if (data.type === 'single') {
+      const expectedArr = data.answers[slotNum - 1];
+      if (!parked) { 
+        allFilled = false; 
+      } else if (!expectedArr.includes(parked)) { 
+        allCorrect = false; 
+      }
+    } else {
+      // ВАЖНО: сравниваем ПОРЯДОК и РАЗМЕР букв без сортировки!
+      const expectedLetters = data.slots[slotNum - 1].split(''); // порядок букв на парковке
+      if (!slot.dataset.parked || slot.dataset.parked.split(',').length < 2) { 
+        allFilled = false; 
+      } else {
+        const parkedLetters = slot.dataset.parked.split(','); // порядок, в котором ученик ставил автобусы
+        // Посимвольное сравнение: и порядок, и размер должны совпадать
+        if (parkedLetters.length !== expectedLetters.length ||
+            parkedLetters[0] !== expectedLetters[0] ||
+            parkedLetters[1] !== expectedLetters[1]) { 
+          allCorrect = false; 
+        }
+      }
+    }
+  });
+  
+  const errorMsg = document.getElementById('error' + pageNum);
+  const parkMsg = document.getElementById('parkmsg' + pageNum);
+  const nextBtn = document.getElementById('next' + pageNum);
+  const checkBtn = document.getElementById('check' + pageNum);
+  
+  if (!allFilled) {
+    parkMsg.style.display = 'block';
+    setTimeout(() => parkMsg.style.display = 'none', 2000);
+    return;
+  }
+  
+  if (!allCorrect) {
+    // Сбрасываем неправильно припаркованные автобусы
+    slots.forEach((slot) => {
+      const slotNum = parseInt(slot.dataset.number);
+      
+      if (data.type === 'single') {
+        const expectedArr = data.answers[slotNum - 1];
+        if (slot.dataset.parked && !expectedArr.includes(slot.dataset.parked)) {
+          const wrongCar = document.querySelector(`#page${pageNum} .game-car[data-slot-number="${slot.dataset.number}"]`);
+          if (wrongCar) {
+            wrongCar.classList.remove('parked');
+            wrongCar.dataset.slotNumber = '';
+            returnCarToDock(wrongCar, pageNum);
+          }
+          slot.dataset.parked = '';
+        }
+      } else {
+        const expectedLetters = data.slots[slotNum - 1].split('');
+        if (slot.dataset.parked) {
+          const parkedLetters = slot.dataset.parked.split(',');
+          if (parkedLetters.length !== expectedLetters.length ||
+              parkedLetters[0] !== expectedLetters[0] ||
+              parkedLetters[1] !== expectedLetters[1]) {
+            const wrongCars = document.querySelectorAll(`#page${pageNum} .game-car[data-slot-number="${slot.dataset.number}"]`);
+            wrongCars.forEach(c => {
+              c.classList.remove('parked');
+              c.dataset.slotNumber = '';
+              returnCarToDock(c, pageNum);
+            });
+            slot.dataset.parked = '';
+          }
+        }
+      }
+    });
+    // СЧЁТЧИК ОШИБОК: увеличиваем на 1 за каждую ошибочную проверку страницы
+    totalErrorPages++;
+    errorMsg.style.display = 'block';
+    setTimeout(() => errorMsg.style.display = 'none', 2000);
+    checkBtn.style.display = 'none';
+    return;
+  }
+  
+  playWinSound();
+  nextBtn.style.display = 'block';
+  checkBtn.style.display = 'none';
+}
+
+function showFinalPage() {
+  const alphabet = 'АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ';
+  const colors = ['#d32f2f','#e64a19','#f57c00','#fbc02d','#388e3c','#00796b','#1976d2','#7b1fa2','#c2185b','#455a64'];
+  const grid = document.getElementById('alphabetGrid');
+  grid.innerHTML = '';
+  alphabet.split('').forEach((letter, i) => {
+    const span = document.createElement('span');
+    span.className = 'alpha-letter';
+    span.textContent = letter;
+    span.style.color = colors[i % colors.length];
+    grid.appendChild(span);
+  });
+  document.getElementById('scoreText').textContent = `Учёт автобусов: допущено ошибок – ${totalErrorPages}`;
+  const msgDiv = document.getElementById('finalMessage');
+  if (totalErrorPages === 0) {
+    msgDiv.innerHTML = `
+      <div class="final-title">Ты сегодня — звезда чтения!</div>
+      <div class="final-poem">
+        Всё читали, не сдавились,<br>
+        Со всеми буквами справлялись.<br>
+        Ни одной ошибки тут —<br>
+        Это просто отличный труд!
+      </div>`;
+  } else {
+    msgDiv.innerHTML = `
+      <div class="final-title">Буквы – шалуньи сегодня играли в прятки. И вот пожелание от них:</div>
+      <div class="final-poem">
+        Хотим тебе мы пожелать<br>
+        Всегда старательно учиться,<br>
+        Всегда с охотою трудиться<br>
+        И буковки не забывать!
+      </div>`;
+  }
+  const hearts = ['❤','💚','🩶','🩵','🤎','💛','💙','💜','♥️'];
+  const container = document.getElementById('heartsContainer');
+  container.innerHTML = '';
+  for (let i = 0; i < 30; i++) {
+    const heart = document.createElement('div');
+    heart.className = 'heart';
+    heart.textContent = hearts[i % hearts.length];
+    heart.style.left = Math.random() * 100 + '%';
+    heart.style.animationDuration = (4 + Math.random() * 6) + 's';
+    heart.style.animationDelay = Math.random() * 5 + 's';
+    heart.style.fontSize = (2 + Math.random() * 2) + 'vmin';
+    container.appendChild(heart);
+  }
+}
+
+for (let i = 1; i <= 6; i++) {
+  document.getElementById('check' + i).addEventListener('click', () => checkPage(i));
+  document.getElementById('next' + i).addEventListener('click', () => goToPage(i + 1));
+  document.getElementById('clear' + i).addEventListener('click', () => clearPage(i));
+}
+
+initPage1();
+</script>
+</body>
+</html>
